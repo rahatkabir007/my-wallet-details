@@ -1,4 +1,4 @@
-import { WalletDashboard } from "@/components/wallet/wallet-dashboard";
+import { WalletPageClient } from "@/components/wallet/wallet-page-client";
 import { getSeedStore } from "@/lib/data/seed-wallets";
 
 export default function HomePage() {
@@ -6,7 +6,7 @@ export default function HomePage() {
 
   return (
     <main className="page-shell">
-      <WalletDashboard initialStore={initialStore} mode="public" />
+      <WalletPageClient initialStore={initialStore} />
     </main>
   );
 }

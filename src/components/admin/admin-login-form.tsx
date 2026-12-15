@@ -33,7 +33,7 @@ export function AdminLoginForm() {
       if (validateAdminCredentials(username, password)) {
         setAdminSession(true);
         toast.success("Welcome back");
-        router.push("/admin");
+        router.push("/");
         router.refresh();
       } else {
         toast.error("Invalid username or password");

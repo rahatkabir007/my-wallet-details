@@ -9,7 +9,7 @@ export function AdminLogoutButton() {
 
   function handleLogout() {
     setAdminSession(false);
-    router.push("/admin/login");
+    router.push("/");
     router.refresh();
   }
 

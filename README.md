@@ -11,7 +11,7 @@ A small Next.js app to share **MFS** (Bkash, Nagad, Rocket) and **bank** payment
 - **Bank** — account number, name, branch, optional sub-branch and routing number (all copyable)
 - **SSR** — home and admin pages render on the server with seeded wallet data
 - **Client storage** — `localStorage` key `my-wallet-details-store`, versioned store shape
-- **Admin (`/admin/login` → `/admin`)** — static credentials (frontend session), same viewer plus add-wallet form
+- **Admin (`/admin/login` → `/`)** — static credentials (frontend session); after login you stay on the public route with an add-wallet form
 - **API routes** — validation and seed payload (`GET/POST /api/wallets`, `POST /api/auth/login`)
 - **UX** — Fraunces + DM Sans, skeleton loader, Sonner toasts on copy/submit
 
