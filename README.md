@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Wallet Details
 
-## Getting Started
+A small Next.js app to share **MFS** (Bkash, Nagad, Rocket) and **bank** payment details. The public page is server-rendered; wallet data is stored in the browser (`localStorage`) so you can add entries from the admin panel without a database.
 
-First, run the development server:
+**Live data** is per browser. The server ships **seed data** for first paint and API reference; after load, `localStorage` is the source of truth.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- **Public route (`/`)** — centered card with wallet tabs on the side and details on the right
+- **MFS** — holder name and mobile number with one-click copy
+- **Bank** — account number, name, branch, optional sub-branch and routing number (all copyable)
+- **SSR** — home and admin pages render on the server with seeded wallet data
+- **Client storage** — `localStorage` key `my-wallet-details-store`, versioned store shape
+- **Admin (`/admin/login` → `/admin`)** — static credentials (frontend session), same viewer plus add-wallet form
+- **API routes** — validation and seed payload (`GET/POST /api/wallets`, `POST /api/auth/login`)
+- **UX** — Fraunces + DM Sans, skeleton loader, Sonner toasts on copy/submit
+
+## Seeded wallets
+
+Preloaded for **Md Rahat Kabir Chowdhury**:
+
+| Name       | Type  | Details |
+|-----------|-------|---------|
+| Bkash     | MFS   | 01891644265 |
+| City Bank | Bank  | 2183102712001 — Shyamoli Branch |
+| IFIC Bank | Bank  | 0200066409811 — Khatunganj; Korbaniganj sub-branch |
+| UCB       | Bank  | 0523201000656902 — Anderkilla Branch, Ctg |
+
+## Admin access
+
+| Field    | Value |
+|----------|--------|
+| Username | `rahat` |
+| Password | `107xossRahat` |
+
+Session is kept in `sessionStorage` for the current browser tab session only. Credentials are static in the frontend bundle as requested; this is fine for a personal link, not for sensitive production secrets.
+
+## Project structure
+
+```
+src/
+  app/
+    page.tsx                 # Public SSR page
+    admin/login/page.tsx     # Admin login
+    admin/page.tsx           # Admin dashboard + add form
+    api/wallets/route.ts     # Seed GET + validate POST
+    api/auth/login/route.ts  # Login validation
+  components/
+    wallet/                  # Sidebar, details, form, skeleton
+    admin/                   # Login, guard, logout
+    ui/                      # Copy field
+    providers/               # Toaster
+  hooks/                     # Wallet store, clipboard
+  lib/
+    data/seed-wallets.ts     # SSR seed
+    storage/wallet-storage.ts
+    api/wallet-client.ts
+    auth/admin-session.ts
+    constants/
+  types/wallet.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build
+npm run start
+npm run lint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy
 
-## Learn More
+### GitHub
 
-To learn more about Next.js, take a look at the following resources:
+Push this repo to GitHub. The included **CI** workflow (`.github/workflows/ci.yml`) runs lint and production build on push/PR.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Vercel (recommended for Next.js)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Import the GitHub repository in [Vercel](https://vercel.com).
+2. Use default Next.js settings; deploy.
 
-## Deploy on Vercel
+API routes and SSR work on Vercel. Wallet additions still live in each visitor's `localStorage`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### GitHub Pages
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js needs a Node server for API routes and dynamic SSR. For static hosting only, you would need `output: 'export'` and would lose route handlers—prefer Vercel or similar for this project.
+
+## Tech stack
+
+- Next.js 16 (App Router, TypeScript)
+- Tailwind CSS 4
+- Sonner, Lucide React
+
+## License
+
+Private / personal use.
