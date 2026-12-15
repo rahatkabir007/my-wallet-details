@@ -76,9 +76,14 @@ Push this repo to GitHub. CI can run lint and production build on push/PR (see `
 
 ### Vercel (recommended for Next.js)
 
-1. Import the GitHub repository in [Vercel](https://vercel.com).
-2. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in project environment variables.
-3. Deploy with default Next.js settings.
+**Production:** https://my-wallet-details.vercel.app  
+**Project:** [rahatkabir04s-projects / my-wallet-details](https://vercel.com/rahatkabir04s-projects/my-wallet-details)
+
+The project is linked locally via the Vercel CLI. `ADMIN_USERNAME` and `ADMIN_PASSWORD` are set in the Vercel project for Production, Preview, and Development.
+
+To enable deploys on every push, connect the GitHub repo in the Vercel project (**Settings → Git**) after authorizing the [Vercel GitHub app](https://github.com/apps/vercel) for `rahatkabir007/my-wallet-details`.
+
+If the production URL asks you to sign in, turn off or relax **Deployment Protection** for Production in the Vercel project settings.
 
 API routes and SSR work on Vercel. Wallet changes still live in each visitor's `localStorage`.
 
