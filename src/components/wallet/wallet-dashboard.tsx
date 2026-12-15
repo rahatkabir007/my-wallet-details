@@ -16,13 +16,9 @@ type WalletDashboardProps = {
 };
 
 export function WalletDashboard({ initialStore, mode }: WalletDashboardProps) {
-  const { store, addWallet, deleteWallet } = useWalletStore(initialStore);
+  const { store, addWallet, deleteWallet, synced } =
+    useWalletStore(initialStore);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
 
   useEffect(() => {
     if (!selectedId && store.wallets.length > 0) {
@@ -39,7 +35,7 @@ export function WalletDashboard({ initialStore, mode }: WalletDashboardProps) {
   const selected =
     store.wallets.find((wallet) => wallet.id === selectedId) ?? null;
 
-  if (!hydrated) {
+  if (!synced) {
     return <WalletSkeleton />;
   }
 

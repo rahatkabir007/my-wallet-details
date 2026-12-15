@@ -7,7 +7,8 @@ import { setAdminSession } from "@/lib/auth/admin-session";
 export function AdminLogoutButton() {
   const router = useRouter();
 
-  function handleLogout() {
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
     setAdminSession(false);
     router.push("/");
     router.refresh();

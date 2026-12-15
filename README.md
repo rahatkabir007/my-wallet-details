@@ -2,7 +2,7 @@
 
 A small Next.js app to share **MFS** and **bank** payment details. The public page is server-rendered; wallet data is stored in the browser (`localStorage`) so you can add or remove entries from the admin view without a database.
 
-**Live data** is per browser. The server ships **seed data** for first paint and API reference; after load, `localStorage` is the source of truth.
+**Live wallet list** is stored on the server (Vercel Blob in production, `data/wallet-store.json` locally). Every browser loads the same list from `GET /api/wallets`. Admin add/delete updates that shared store.
 
 ## Features
 

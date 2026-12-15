@@ -3,6 +3,7 @@ import {
   isAdminAuthConfigured,
   verifyAdminCredentials,
 } from "@/lib/server/admin-auth";
+import { adminCookieSetHeader } from "@/lib/server/admin-cookie";
 
 export async function POST(request: Request) {
   if (!isAdminAuthConfigured()) {
@@ -27,7 +28,10 @@ export async function POST(request: Request) {
   }
 
   if (verifyAdminCredentials(username, password)) {
-    return NextResponse.json({ ok: true });
+    return NextResponse.json(
+      { ok: true },
+      { headers: { "Set-Cookie": adminCookieSetHeader() } },
+    );
   }
 
   return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });

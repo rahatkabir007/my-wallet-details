@@ -28,16 +28,6 @@ export function createSeedStore(): WalletStore {
         createdAt: SEED_CREATED_AT,
       },
       {
-        id: "seed-ific",
-        type: "bank",
-        name: "IFIC Bank",
-        accountNumber: "0200066409811",
-        accountName: OWNER_NAME,
-        branch: "Khatunganj branch, Ctg",
-        subBranch: "Korbaniganj sub-branch",
-        createdAt: SEED_CREATED_AT,
-      },
-      {
         id: "seed-ucb",
         type: "bank",
         name: "UCB",
