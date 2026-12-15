@@ -1,15 +1,4 @@
-import {
-  ADMIN_PASSWORD,
-  ADMIN_SESSION_KEY,
-  ADMIN_USERNAME,
-} from "@/lib/constants/auth";
-
-export function validateAdminCredentials(
-  username: string,
-  password: string,
-): boolean {
-  return username === ADMIN_USERNAME && password === ADMIN_PASSWORD;
-}
+import { ADMIN_SESSION_KEY } from "@/lib/constants/auth";
 
 export function setAdminSession(active: boolean): void {
   if (typeof window === "undefined") return;

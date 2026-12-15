@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
 import {
-  ADMIN_PASSWORD,
-  ADMIN_USERNAME,
-} from "@/lib/constants/auth";
+  isAdminAuthConfigured,
+  verifyAdminCredentials,
+} from "@/lib/server/admin-auth";
 
 export async function POST(request: Request) {
+  if (!isAdminAuthConfigured()) {
+    return NextResponse.json(
+      { error: "Admin auth is not configured on the server" },
+      { status: 503 },
+    );
+  }
+
   let username = "";
   let password = "";
 
@@ -19,7 +26,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+  if (verifyAdminCredentials(username, password)) {
     return NextResponse.json({ ok: true });
   }
 

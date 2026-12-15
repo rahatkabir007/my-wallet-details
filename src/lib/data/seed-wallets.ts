@@ -50,6 +50,11 @@ export function createSeedStore(): WalletStore {
   };
 }
 
+let seedStoreSingleton: WalletStore | null = null;
+
 export function getSeedStore(): WalletStore {
-  return createSeedStore();
+  if (!seedStoreSingleton) {
+    seedStoreSingleton = createSeedStore();
+  }
+  return seedStoreSingleton;
 }
