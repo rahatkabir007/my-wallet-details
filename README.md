@@ -1,6 +1,6 @@
 # My Wallet Details
 
-A small Next.js app to share **MFS** (Bkash, Nagad, Rocket) and **bank** payment details. The public page is server-rendered; wallet data is stored in the browser (`localStorage`) so you can add entries from the admin panel without a database.
+A small Next.js app to share **MFS** and **bank** payment details. The public page is server-rendered; wallet data is stored in the browser (`localStorage`) so you can add or remove entries from the admin view without a database.
 
 **Live data** is per browser. The server ships **seed data** for first paint and API reference; after load, `localStorage` is the source of truth.
 
@@ -9,31 +9,28 @@ A small Next.js app to share **MFS** (Bkash, Nagad, Rocket) and **bank** payment
 - **Public route (`/`)** — centered card with wallet tabs on the side and details on the right
 - **MFS** — holder name and mobile number with one-click copy
 - **Bank** — account number, name, branch, optional sub-branch and routing number (all copyable)
-- **SSR** — home and admin pages render on the server with seeded wallet data
+- **SSR** — home page renders on the server with seeded wallet data
 - **Client storage** — `localStorage` key `my-wallet-details-store`, versioned store shape
-- **Admin (`/admin/login` → `/`)** — static credentials (frontend session); after login you stay on the public route with an add-wallet form
-- **API routes** — validation and seed payload (`GET/POST /api/wallets`, `POST /api/auth/login`)
-- **UX** — Fraunces + DM Sans, skeleton loader, Sonner toasts on copy/submit
+- **Admin (`/login` → `/`)** — server-checked credentials via environment variables; after login you stay on the public route with add/delete controls
+- **API routes** — seed payload, wallet validation, delete validation, and login (`/api/wallets`, `/api/auth/login`)
+- **UX** — Fraunces + DM Sans, skeleton loader, Sonner toasts on copy/submit/delete
 
-## Seeded wallets
+## Environment variables
 
-Preloaded for **Md Rahat Kabir Chowdhury**:
+Copy `.env.example` to `.env.local` and set admin credentials (server-only, not committed):
 
-| Name       | Type  | Details |
-|-----------|-------|---------|
-| Bkash     | MFS   | 01891644265 |
-| City Bank | Bank  | 2183102712001 — Shyamoli Branch |
-| IFIC Bank | Bank  | 0200066409811 — Khatunganj; Korbaniganj sub-branch |
-| UCB       | Bank  | 0523201000656902 — Anderkilla Branch, Ctg |
+```bash
+cp .env.example .env.local
+```
 
-## Admin access
+| Variable | Description |
+|----------|-------------|
+| `ADMIN_USERNAME` | Admin login username |
+| `ADMIN_PASSWORD` | Admin login password |
 
-| Field    | Value |
-|----------|--------|
-| Username | `rahat` |
-| Password | `107xossRahat` |
+On Vercel or another host, add the same variables in the project settings. Restart `npm run dev` after changing `.env.local`.
 
-Session is kept in `sessionStorage` for the current browser tab session only. Credentials are static in the frontend bundle as requested; this is fine for a personal link, not for sensitive production secrets.
+Admin session is stored in `sessionStorage` for the current browser tab only.
 
 ## Project structure
 
@@ -41,9 +38,9 @@ Session is kept in `sessionStorage` for the current browser tab session only. Cr
 src/
   app/
     page.tsx                 # Public SSR page
-    admin/login/page.tsx     # Admin login
-    admin/page.tsx           # Admin dashboard + add form
-    api/wallets/route.ts     # Seed GET + validate POST
+    login/page.tsx           # Admin login (hidden entry)
+    admin/page.tsx           # Redirects to /
+    api/wallets/route.ts     # Seed GET, validate POST/DELETE
     api/auth/login/route.ts  # Login validation
   components/
     wallet/                  # Sidebar, details, form, skeleton
@@ -52,8 +49,9 @@ src/
     providers/               # Toaster
   hooks/                     # Wallet store, clipboard
   lib/
-    data/seed-wallets.ts     # SSR seed
+    data/seed-wallets.ts     # SSR seed (edit locally for defaults)
     storage/wallet-storage.ts
+    server/admin-auth.ts
     api/wallet-client.ts
     auth/admin-session.ts
     constants/
@@ -74,18 +72,15 @@ npm run lint
 
 ### GitHub
 
-Push this repo to GitHub. The included **CI** workflow (`.github/workflows/ci.yml`) runs lint and production build on push/PR.
+Push this repo to GitHub. CI can run lint and production build on push/PR (see `.github/workflows/ci.yml` when enabled).
 
 ### Vercel (recommended for Next.js)
 
 1. Import the GitHub repository in [Vercel](https://vercel.com).
-2. Use default Next.js settings; deploy.
+2. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in project environment variables.
+3. Deploy with default Next.js settings.
 
-API routes and SSR work on Vercel. Wallet additions still live in each visitor's `localStorage`.
-
-### GitHub Pages
-
-Next.js needs a Node server for API routes and dynamic SSR. For static hosting only, you would need `output: 'export'` and would lose route handlers—prefer Vercel or similar for this project.
+API routes and SSR work on Vercel. Wallet changes still live in each visitor's `localStorage`.
 
 ## Tech stack
 

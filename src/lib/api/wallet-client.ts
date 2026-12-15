@@ -23,3 +23,14 @@ export async function validateWalletPayload(
     throw new Error(data.error ?? "Validation failed");
   }
 }
+
+export async function validateWalletDelete(id: string): Promise<void> {
+  const res = await fetch(
+    `/api/wallets?id=${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(data.error ?? "Delete validation failed");
+  }
+}

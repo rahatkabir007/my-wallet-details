@@ -21,7 +21,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (allowed === false) {
-      router.replace("/admin/login");
+      router.replace("/login");
     }
   }, [allowed, router]);
 

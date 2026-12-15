@@ -3,10 +3,22 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import type { WalletFormInput, WalletType } from "@/types/wallet";
-import { Loader2, Plus } from "lucide-react";
+import {
+  formToPayload,
+  validateWalletForm,
+} from "@/lib/validation/wallet-form";
+import {
+  Building2,
+  Loader2,
+  Phone,
+  Rocket,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 
 type AddWalletFormProps = {
   onSubmit: (input: WalletFormInput) => Promise<unknown>;
+  onCancel?: () => void;
 };
 
 const emptyMfs = {
@@ -24,7 +36,7 @@ const emptyBank = {
   routingNumber: "",
 };
 
-export function AddWalletForm({ onSubmit }: AddWalletFormProps) {
+export function AddWalletForm({ onSubmit, onCancel }: AddWalletFormProps) {
   const [walletType, setWalletType] = useState<WalletType>("mfs");
   const [mfs, setMfs] = useState(emptyMfs);
   const [bank, setBank] = useState(emptyBank);
@@ -32,29 +44,19 @@ export function AddWalletForm({ onSubmit }: AddWalletFormProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    const error = validateWalletForm(walletType, mfs, bank);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+
     setSubmitting(true);
     try {
-      if (walletType === "mfs") {
-        await onSubmit({
-          type: "mfs",
-          name: mfs.name,
-          userName: mfs.userName,
-          number: mfs.number,
-        });
-        setMfs(emptyMfs);
-      } else {
-        await onSubmit({
-          type: "bank",
-          name: bank.name,
-          accountNumber: bank.accountNumber,
-          accountName: bank.accountName,
-          branch: bank.branch,
-          subBranch: bank.subBranch || undefined,
-          routingNumber: bank.routingNumber || undefined,
-        });
-        setBank(emptyBank);
-      }
-      toast.success("Wallet added");
+      await onSubmit(formToPayload(walletType, mfs, bank));
+      setMfs(emptyMfs);
+      setBank(emptyBank);
+      toast.success("Wallet added — nice one!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not add wallet");
     } finally {
@@ -63,25 +65,17 @@ export function AddWalletForm({ onSubmit }: AddWalletFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm md:p-6"
-    >
-      <h3 className="font-display text-lg text-stone-900">Add wallet</h3>
-      <p className="mt-1 text-sm text-stone-500">
-        New entries are saved in this browser only.
-      </p>
-
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1.5 block font-medium text-stone-700">
-            Wallet type <span className="text-rose-600">*</span>
+          <span className="mb-1.5 flex items-center gap-1.5 font-semibold text-ink">
+            <Rocket className="h-4 w-4 text-rust" />
+            Wallet type
           </span>
           <select
             value={walletType}
             onChange={(e) => setWalletType(e.target.value as WalletType)}
-            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-stone-900 outline-none focus:border-teal-700"
-            required
+            className="funky-input"
           >
             <option value="mfs">MFS (Bkash, Nagad, Rocket)</option>
             <option value="bank">Bank</option>
@@ -89,9 +83,9 @@ export function AddWalletForm({ onSubmit }: AddWalletFormProps) {
         </label>
 
         <label className="block text-sm">
-          <span className="mb-1.5 block font-medium text-stone-700">
-            {walletType === "bank" ? "Bank / wallet name" : "Wallet name"}{" "}
-            <span className="text-rose-600">*</span>
+          <span className="mb-1.5 flex items-center gap-1.5 font-semibold text-ink">
+            <Sparkles className="h-4 w-4 text-butter" />
+            {walletType === "bank" ? "Bank name" : "Wallet name"}
           </span>
           <input
             value={walletType === "mfs" ? mfs.name : bank.name}
@@ -100,86 +94,84 @@ export function AddWalletForm({ onSubmit }: AddWalletFormProps) {
                 ? setMfs((s) => ({ ...s, name: e.target.value }))
                 : setBank((s) => ({ ...s, name: e.target.value }))
             }
-            className="w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-teal-700"
+            className="funky-input"
             placeholder={walletType === "mfs" ? "Bkash" : "City Bank"}
-            required
           />
         </label>
       </div>
 
       {walletType === "mfs" ? (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm sm:col-span-2">
-            <span className="mb-1.5 block font-medium text-stone-700">
-              User name <span className="text-rose-600">*</span>
+        <div className="grid gap-3">
+          <label className="block text-sm">
+            <span className="mb-1.5 flex items-center gap-1.5 font-semibold text-ink">
+              <UserRound className="h-4 w-4 text-teal" />
+              User name
             </span>
             <input
               value={mfs.userName}
               onChange={(e) =>
                 setMfs((s) => ({ ...s, userName: e.target.value }))
               }
-              className="w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-teal-700"
-              required
+              className="funky-input"
             />
           </label>
-          <label className="block text-sm sm:col-span-2">
-            <span className="mb-1.5 block font-medium text-stone-700">
-              Number <span className="text-rose-600">*</span>
+          <label className="block text-sm">
+            <span className="mb-1.5 flex items-center gap-1.5 font-semibold text-ink">
+              <Phone className="h-4 w-4 text-ocean" />
+              Number
             </span>
             <input
               value={mfs.number}
               onChange={(e) =>
                 setMfs((s) => ({ ...s, number: e.target.value }))
               }
-              className="w-full rounded-lg border border-stone-300 px-3 py-2.5 font-mono outline-none focus:border-teal-700"
+              className="funky-input font-mono"
               inputMode="tel"
-              required
             />
           </label>
         </div>
       ) : (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
-            <span className="mb-1.5 block font-medium text-stone-700">
-              Account number <span className="text-rose-600">*</span>
+            <span className="mb-1.5 font-semibold text-ink">
+              Account number
             </span>
             <input
               value={bank.accountNumber}
               onChange={(e) =>
                 setBank((s) => ({ ...s, accountNumber: e.target.value }))
               }
-              className="w-full rounded-lg border border-stone-300 px-3 py-2.5 font-mono outline-none focus:border-teal-700"
-              required
+              className="funky-input font-mono"
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1.5 block font-medium text-stone-700">
-              Account name <span className="text-rose-600">*</span>
+            <span className="mb-1.5 flex items-center gap-1.5 font-semibold text-ink">
+              <UserRound className="h-4 w-4 text-teal" />
+              Account name
             </span>
             <input
               value={bank.accountName}
               onChange={(e) =>
                 setBank((s) => ({ ...s, accountName: e.target.value }))
               }
-              className="w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-teal-700"
-              required
+              className="funky-input"
             />
           </label>
-          <label className="block text-sm">
-            <span className="mb-1.5 block font-medium text-stone-700">
-              Branch <span className="text-rose-600">*</span>
+          <label className="block text-sm sm:col-span-2">
+            <span className="mb-1.5 flex items-center gap-1.5 font-semibold text-ink">
+              <Building2 className="h-4 w-4 text-ocean" />
+              Branch
             </span>
             <input
               value={bank.branch}
               onChange={(e) =>
                 setBank((s) => ({ ...s, branch: e.target.value }))
               }
-              className="w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-teal-700"
-              required
+              className="funky-input"
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1.5 block font-medium text-stone-700">
+            <span className="mb-1.5 font-semibold text-ink">
               Sub-branch
             </span>
             <input
@@ -187,11 +179,11 @@ export function AddWalletForm({ onSubmit }: AddWalletFormProps) {
               onChange={(e) =>
                 setBank((s) => ({ ...s, subBranch: e.target.value }))
               }
-              className="w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-teal-700"
+              className="funky-input"
             />
           </label>
-          <label className="block text-sm sm:col-span-2">
-            <span className="mb-1.5 block font-medium text-stone-700">
+          <label className="block text-sm">
+            <span className="mb-1.5 font-semibold text-ink">
               Routing number
             </span>
             <input
@@ -199,24 +191,23 @@ export function AddWalletForm({ onSubmit }: AddWalletFormProps) {
               onChange={(e) =>
                 setBank((s) => ({ ...s, routingNumber: e.target.value }))
               }
-              className="w-full rounded-lg border border-stone-300 px-3 py-2.5 font-mono outline-none focus:border-teal-700"
+              className="funky-input font-mono"
             />
           </label>
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-teal-800 disabled:opacity-60"
-      >
-        {submitting ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Plus className="h-4 w-4" />
-        )}
-        Submit wallet
-      </button>
+      <div className="flex flex-col-reverse gap-2 border-t-2 border-line/10 pt-4 sm:flex-row sm:justify-end">
+        {onCancel ? (
+          <button type="button" onClick={onCancel} className="funky-btn-ghost">
+            Cancel
+          </button>
+        ) : null}
+        <button type="submit" disabled={submitting} className="funky-btn-primary">
+          {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          Submit wallet
+        </button>
+      </div>
     </form>
   );
 }

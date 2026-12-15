@@ -1,7 +1,7 @@
 "use client";
 
 import type { Wallet } from "@/types/wallet";
-import { Smartphone, Landmark } from "lucide-react";
+import { Landmark, Smartphone, Zap } from "lucide-react";
 import { isMfsStyleName } from "@/lib/storage/wallet-storage";
 
 type WalletSidebarProps = {
@@ -17,7 +17,7 @@ export function WalletSidebar({
 }: WalletSidebarProps) {
   if (wallets.length === 0) {
     return (
-      <p className="text-sm text-stone-500">No wallets yet. Add one below.</p>
+      <p className="text-sm font-medium text-muted">No wallets yet — hit Add wallet.</p>
     );
   }
 
@@ -34,18 +34,23 @@ export function WalletSidebar({
             key={wallet.id}
             type="button"
             onClick={() => onSelect(wallet.id)}
-            className={`group flex min-w-[9rem] items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition md:min-w-0 md:w-full ${
+            className={`group flex min-w-[10rem] items-center gap-2.5 rounded-2xl border-2 px-3 py-3 text-left text-sm font-semibold transition md:min-w-0 md:w-full ${
               active
-                ? "border-teal-800 bg-teal-900 text-white shadow-md"
-                : "border-stone-200 bg-white text-stone-700 hover:border-teal-700/40 hover:bg-teal-50/60"
+                ? "funky-tab-active"
+                : "border-line bg-card text-ink hover:-rotate-1 hover:bg-butter/40"
             }`}
           >
-            <Icon
-              className={`h-4 w-4 shrink-0 ${
-                active ? "text-teal-100" : "text-teal-800"
+            <span
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-line ${
+                active ? "border-white/40 bg-white/15 text-white" : "bg-butter text-ink"
               }`}
-            />
-            <span className="truncate font-medium">{wallet.name}</span>
+            >
+              <Icon className="h-4 w-4" />
+            </span>
+            <span className="truncate">{wallet.name}</span>
+            {active ? (
+              <Zap className="ml-auto h-4 w-4 text-butter" />
+            ) : null}
           </button>
         );
       })}

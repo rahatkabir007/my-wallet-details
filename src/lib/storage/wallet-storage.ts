@@ -9,6 +9,9 @@ function isBrowser(): boolean {
   return typeof window !== "undefined";
 }
 
+let snapshotCache: WalletStore | null = null;
+let snapshotCacheKey: string | null = null;
+
 function normalizeStore(parsed: unknown): WalletStore | null {
   if (!parsed || typeof parsed !== "object") return null;
   const candidate = parsed as Partial<WalletStore>;
@@ -25,7 +28,7 @@ function normalizeStore(parsed: unknown): WalletStore | null {
   };
 }
 
-export function readWalletStore(): WalletStore {
+function loadWalletStoreUncached(): WalletStore {
   if (!isBrowser()) {
     return getSeedStore();
   }
@@ -50,12 +53,36 @@ export function readWalletStore(): WalletStore {
   }
 }
 
+/** Stable snapshot for `useSyncExternalStore` — same reference until storage changes. */
+export function getWalletStoreSnapshot(): WalletStore {
+  if (!isBrowser()) {
+    return getSeedStore();
+  }
+
+  const raw = window.localStorage.getItem(WALLET_STORAGE_KEY);
+  const cacheKey = raw ?? "__empty__";
+
+  if (snapshotCache && snapshotCacheKey === cacheKey) {
+    return snapshotCache;
+  }
+
+  const store = loadWalletStoreUncached();
+  snapshotCacheKey = window.localStorage.getItem(WALLET_STORAGE_KEY) ?? "__empty__";
+  snapshotCache = store;
+  return store;
+}
+
+export function readWalletStore(): WalletStore {
+  return getWalletStoreSnapshot();
+}
+
 export function writeWalletStore(store: WalletStore): void {
   if (!isBrowser()) return;
-  window.localStorage.setItem(
-    WALLET_STORAGE_KEY,
-    JSON.stringify({ ...store, version: STORE_VERSION }),
-  );
+  const payload = { ...store, version: STORE_VERSION };
+  const serialized = JSON.stringify(payload);
+  window.localStorage.setItem(WALLET_STORAGE_KEY, serialized);
+  snapshotCache = payload;
+  snapshotCacheKey = serialized;
   window.dispatchEvent(new Event("wallet-store-change"));
 }
 
@@ -68,6 +95,16 @@ export function subscribeWalletStore(callback: () => void): () => void {
     window.removeEventListener("wallet-store-change", handler);
     window.removeEventListener("storage", handler);
   };
+}
+
+export function deleteWalletById(id: string): boolean {
+  const store = readWalletStore();
+  const nextWallets = store.wallets.filter((wallet) => wallet.id !== id);
+  if (nextWallets.length === store.wallets.length) {
+    return false;
+  }
+  writeWalletStore({ ...store, wallets: nextWallets });
+  return true;
 }
 
 export function addWalletFromForm(input: WalletFormInput): Wallet {

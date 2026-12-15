@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import type { WalletStore } from "@/types/wallet";
 import { useWalletStore } from "@/hooks/use-wallet-store";
 import { WalletSidebar } from "@/components/wallet/wallet-sidebar";
 import { WalletDetailPanel } from "@/components/wallet/wallet-detail-panel";
-import { AddWalletForm } from "@/components/wallet/add-wallet-form";
+import { AddWalletModal } from "@/components/wallet/add-wallet-modal";
 import { WalletSkeleton } from "@/components/wallet/wallet-skeleton";
 import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
+import { Coins } from "lucide-react";
 
 type WalletDashboardProps = {
   initialStore: WalletStore;
@@ -16,7 +16,7 @@ type WalletDashboardProps = {
 };
 
 export function WalletDashboard({ initialStore, mode }: WalletDashboardProps) {
-  const { store, addWallet } = useWalletStore(initialStore);
+  const { store, addWallet, deleteWallet } = useWalletStore(initialStore);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -44,36 +44,28 @@ export function WalletDashboard({ initialStore, mode }: WalletDashboardProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="relative mx-auto w-full max-w-4xl pb-24">
       <header className="mb-6 text-center md:mb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-teal-800/90">
-          Payment details
-        </p>
-        <h1 className="font-display mt-2 text-3xl text-stone-900 md:text-4xl">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border-2 border-line bg-butter px-4 py-1 text-xs font-bold uppercase tracking-widest text-ink">
+          <Coins className="h-4 w-4" />
+          Cash flow central
+        </div>
+        <h1 className="font-display text-4xl text-ink md:text-5xl">
           My Wallet Details
         </h1>
-        <p className="mt-2 text-stone-600">{store.ownerName}</p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-          {mode === "admin" ? (
-            <>
-              <span className="rounded-full bg-teal-100 px-3 py-1 text-xs font-medium text-teal-900">
-                Signed in as admin
-              </span>
-              <AdminLogoutButton />
-            </>
-          ) : (
-            <Link
-              href="/admin/login"
-              className="text-sm text-teal-900 underline-offset-4 hover:underline"
-            >
-              Admin login
-            </Link>
-          )}
-        </div>
+        <p className="mt-2 text-lg text-muted">{store.ownerName}</p>
+        {mode === "admin" ? (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <span className="rounded-full border-2 border-line bg-card px-3 py-1 text-xs font-bold text-rust">
+              Admin mode ON
+            </span>
+            <AdminLogoutButton />
+          </div>
+        ) : null}
       </header>
 
-      <div className="flex flex-col gap-5 rounded-2xl border border-stone-200 bg-white/95 p-5 shadow-[0_12px_40px_-24px_rgba(28,45,38,0.45)] md:flex-row md:p-6">
-        <aside className="md:w-48 md:shrink-0">
+      <div className="funky-card flex flex-col gap-5 p-5 md:flex-row md:p-6">
+        <aside className="md:w-52 md:shrink-0">
           <WalletSidebar
             wallets={store.wallets}
             selectedId={selectedId}
@@ -81,13 +73,17 @@ export function WalletDashboard({ initialStore, mode }: WalletDashboardProps) {
           />
         </aside>
         <div className="min-w-0 flex-1">
-          <WalletDetailPanel wallet={selected} />
+          <WalletDetailPanel
+            wallet={selected}
+            isAdmin={mode === "admin"}
+            onDelete={mode === "admin" ? deleteWallet : undefined}
+          />
         </div>
       </div>
 
       {mode === "admin" ? (
-        <div className="mt-8">
-          <AddWalletForm onSubmit={addWallet} />
+        <div className="fixed bottom-6 right-6 z-40 flex justify-end">
+          <AddWalletModal onSubmit={addWallet} />
         </div>
       ) : null}
     </div>

@@ -17,7 +17,7 @@ export function AdminLogoutButton() {
     <button
       type="button"
       onClick={handleLogout}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-700 hover:border-teal-800 hover:text-teal-900"
+      className="funky-btn-ghost inline-flex items-center gap-1.5 text-sm"
     >
       <LogOut className="h-4 w-4" />
       Log out

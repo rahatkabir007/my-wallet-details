@@ -12,7 +12,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         closeButton
         toastOptions={{
           classNames: {
-            toast: "font-sans shadow-lg border border-stone-200",
+            toast: "font-sans border-2 border-line shadow-[4px_4px_0_#1f1a14]",
           },
         }}
       />

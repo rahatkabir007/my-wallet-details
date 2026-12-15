@@ -51,3 +51,15 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ ok: true, payload: body });
 }
+
+/** Validates delete requests; removal is handled on the client. */
+export async function DELETE(request: Request) {
+  const id = new URL(request.url).searchParams.get("id")?.trim();
+  if (!id) {
+    return NextResponse.json(
+      { error: "Wallet id is required" },
+      { status: 400 },
+    );
+  }
+  return NextResponse.json({ ok: true, id });
+}
